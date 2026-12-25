@@ -5,10 +5,12 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattConnectionSettings
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
+import android.os.Build
 import com.ddagunts.hgenmon.AppLog
 import com.ddagunts.hgenmon.protocol.BleSpec
 import com.ddagunts.hgenmon.protocol.Frame
@@ -58,6 +60,7 @@ class GenClient(private val context: Context) {
     }
 
     private val gattCallback = object : BluetoothGattCallback() {
+        @SuppressLint("MissingPermission") // connect() only runs after permission is granted
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             AppLog.i("client: conn state=$newState status=$status")
             when (newState) {
@@ -131,7 +134,18 @@ class GenClient(private val context: Context) {
         pollFailStreak.clear()
         AppLog.i("client: connecting to ${device.address}")
         pendingConnect = CompletableDeferred()
-        gatt = device.connectGatt(context, false, gattCallback)
+        gatt = if (Build.VERSION.SDK_INT >= 37) {
+            // Non-deprecated connection API (added in API 37).
+            val settings = BluetoothGattConnectionSettings.Builder()
+                .setTransport(BluetoothDevice.TRANSPORT_LE)
+                .setAutoConnectEnabled(false)
+                .build()
+            device.connectGatt(settings, context.mainExecutor, gattCallback)
+        } else {
+            // Pre-37 devices have no alternative; the overload is deprecated but functional.
+            @Suppress("DEPRECATION")
+            device.connectGatt(context, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+        }
         if (gatt == null) {
             AppLog.e("client: connectGatt returned null (Bluetooth off?)")
             pendingConnect = null

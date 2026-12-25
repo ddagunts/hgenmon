@@ -1,6 +1,5 @@
 package com.ddagunts.hgenmon.ui
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -16,12 +15,7 @@ fun GenMonTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val supportsDynamic = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    val colors = when {
-        supportsDynamic && darkTheme -> dynamicDarkColorScheme(context)
-        supportsDynamic && !darkTheme -> dynamicLightColorScheme(context)
-        darkTheme -> darkColorScheme()
-        else -> lightColorScheme()
-    }
+    // minSdk 33 (Android 13) guarantees dynamic color support.
+    val colors = if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     MaterialTheme(colorScheme = colors, content = content)
 }

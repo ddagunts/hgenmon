@@ -3,7 +3,6 @@ package com.ddagunts.hgenmon.ui
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -101,19 +100,12 @@ private enum class Screen { MAIN, SETTINGS, PAIR }
 /** Stop-after-N-minutes options offered in the timed-stop sheet. */
 private val STOP_TIMER_MINUTES = listOf(1, 5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180)
 
-private val REQUIRED_PERMISSIONS: Array<String> =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        arrayOf(
-            Manifest.permission.BLUETOOTH_SCAN,
-            Manifest.permission.BLUETOOTH_CONNECT,
-            Manifest.permission.POST_NOTIFICATIONS,
-        )
-    } else {
-        arrayOf(
-            Manifest.permission.BLUETOOTH_SCAN,
-            Manifest.permission.BLUETOOTH_CONNECT,
-        )
-    }
+// minSdk 33 (Tiramisu): all three are always available, no version branch needed.
+private val REQUIRED_PERMISSIONS: Array<String> = arrayOf(
+    Manifest.permission.BLUETOOTH_SCAN,
+    Manifest.permission.BLUETOOTH_CONNECT,
+    Manifest.permission.POST_NOTIFICATIONS,
+)
 
 @Composable
 private fun App() {

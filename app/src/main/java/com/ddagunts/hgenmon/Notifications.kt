@@ -6,8 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.annotation.SuppressLint
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -61,14 +61,12 @@ object Notifications {
         )
     }
 
-    fun hasPostPermission(ctx: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
-        return ContextCompat.checkSelfPermission(
-            ctx, Manifest.permission.POST_NOTIFICATIONS,
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    fun hasPostPermission(ctx: Context): Boolean = ContextCompat.checkSelfPermission(
+        ctx, Manifest.permission.POST_NOTIFICATIONS,
+    ) == PackageManager.PERMISSION_GRANTED
 
     /** Post or update the ongoing status notification. Call repeatedly with fresh values. */
+    @SuppressLint("MissingPermission") // guarded by hasPostPermission()
     fun showStatus(
         ctx: Context,
         powerWatts: Float?,
@@ -114,6 +112,7 @@ object Notifications {
         NotificationManagerCompat.from(ctx).cancel(ID_STATUS)
     }
 
+    @SuppressLint("MissingPermission") // guarded by hasPostPermission()
     fun showAlarm(ctx: Context, title: String, body: String) {
         if (!hasPostPermission(ctx)) return
         val n = NotificationCompat.Builder(ctx, CHAN_ALARM)
@@ -130,6 +129,7 @@ object Notifications {
         NotificationManagerCompat.from(ctx).notify(ID_ALARM, n)
     }
 
+    @SuppressLint("MissingPermission") // guarded by hasPostPermission()
     fun showConnectivityLoss(ctx: Context, label: String?) {
         if (!hasPostPermission(ctx)) return
         val n = NotificationCompat.Builder(ctx, CHAN_CONNECTIVITY)
@@ -145,6 +145,7 @@ object Notifications {
         NotificationManagerCompat.from(ctx).notify(ID_CONNECTIVITY, n)
     }
 
+    @SuppressLint("MissingPermission") // guarded by hasPostPermission()
     fun showStopSuccess(ctx: Context) {
         if (!hasPostPermission(ctx)) return
         val n = NotificationCompat.Builder(ctx, CHAN_SUCCESS)
@@ -158,6 +159,7 @@ object Notifications {
         NotificationManagerCompat.from(ctx).notify(ID_STOP_RESULT, n)
     }
 
+    @SuppressLint("MissingPermission") // guarded by hasPostPermission()
     fun showStopFailure(ctx: Context, reason: String) {
         if (!hasPostPermission(ctx)) return
         val n = NotificationCompat.Builder(ctx, CHAN_ALARM)
